@@ -29,7 +29,7 @@ class Database {
     public static function getConnection(): PDO {
         if (self::$conexion === null) {
             $host = 'localhost';
-            $db   = 'tienda_php';
+            $db   = 'tienda';
             $user = 'root';
             $pass = '';
             $charset = 'utf8mb4';

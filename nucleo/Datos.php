@@ -5,10 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/../config.php';
 
-/**
- * Vacía una tabla de forma segura (MySQL).
- * Nota: TRUNCATE hace commit implícito; por eso debe ejecutarse fuera de una transacción.
- */
+
 function resetTabla(PDO $pdo, string $tabla): void
 {
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
@@ -16,11 +13,6 @@ function resetTabla(PDO $pdo, string $tabla): void
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 }
 
-/**
- * 🌱 Inserta productos de prueba.
- * - Si $reset = true, vacía la tabla antes de insertar.
- * - Devuelve el número aproximado de filas afectadas.
- */
 function semillaProductosDatos(bool $reset = false): int
 {
     $pdo = Database::getConnection();
@@ -49,21 +41,28 @@ function semillaProductosDatos(bool $reset = false): int
         ['producto' => 'Picos de pan artesanos',         'precio' => 1.80],
     ];
 
-    // Si vas a resetear, hazlo SIEMPRE fuera de la transacción
+
     if ($reset) {
         resetTabla($pdo, 'productos');
     }
 
-    $sql = "INSERT INTO productos (nombre, precio) VALUES (:nombre, :precio)";
+    $sql = "INSERT INTO productos (nombre, precio, stock, descripcion) VALUES (:nombre, :precio, :stock, :descripcion)";
     $stmt = $pdo->prepare($sql);
 
     try {
         $pdo->beginTransaction();
 
         foreach ($productos as $p) {
+
+            $stock = rand(0, 100);
+
+            $descripcion = "Descripción de " . $p['producto'];
+
             $stmt->execute([
-                ':nombre' => (string)($p['producto'] ?? ''),
-                ':precio' => (float)($p['precio'] ?? 0.0),
+                ':nombre'     => (string)($p['producto'] ?? ''),
+                ':precio'     => (float)($p['precio'] ?? 0.0),
+                ':stock'      => $stock,
+                ':descripcion'=> $descripcion,
             ]);
             $afectadas += $stmt->rowCount();
         }
@@ -80,11 +79,6 @@ function semillaProductosDatos(bool $reset = false): int
     return $afectadas;
 }
 
-/**
- * 🌱 Inserta usuarios de prueba.
- * - Si $reset = true, vacía la tabla antes de insertar.
- * - Devuelve el número aproximado de filas afectadas.
- */
 function seedUsuariosDatos(bool $reset = false): int
 {
     $pdo = Database::getConnection();
@@ -98,7 +92,7 @@ function seedUsuariosDatos(bool $reset = false): int
         ['user2',    'user2',    'Pedro Cliente',         'usuario'],
         ['user3',    'user3',    'Lucía Compradora',      'usuario'],
         ['user4',    'user4',    'Manuel Perez',          'usuario'],
-         ['user5',    'user5',    'Tess test',          'usuario'],
+        ['user5',    'user5',    'Tess test',             'usuario'],
     ];
 
     if ($reset) {
@@ -113,11 +107,12 @@ function seedUsuariosDatos(bool $reset = false): int
         $pdo->beginTransaction();
 
         foreach ($usuarios as [$usuario, $clave, $nombre, $rol]) {
+
             $stmt->execute([
                 ':usuario'  => $usuario,
                 ':password' => password_hash($clave, PASSWORD_DEFAULT),
                 ':nombre'   => $nombre,
-                ':rol'      => $rol,
+                ':rol'      => $rol
             ]);
             $afectadas += $stmt->rowCount();
         }

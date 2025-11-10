@@ -14,13 +14,13 @@ if (is_readable($envFile)) {
 /* ========== App ========== */
 define('APP_ENV',  $ENV['APP_ENV']  ?? 'dev');
 define('DEBUG',    (bool)($ENV['APP_DEBUG'] ?? (APP_ENV !== 'prod')));
-define('APP_NAME', $ENV['APP_NAME'] ?? 'tienda_php');
+define('APP_NAME', $ENV['APP_NAME'] ?? 'tienda');
 define('NOMBRE_SITIO', APP_NAME);            // compat vistas
 date_default_timezone_set($ENV['APP_TZ'] ?? 'Europe/Madrid');
 
 /* ========== DB ========== */
 define('DB_HOST',    $ENV['DB_HOST']    ?? 'localhost');
-define('DB_NAME',    $ENV['DB_NAME']    ?? 'tienda_php');
+define('DB_NAME',    $ENV['DB_NAME']    ?? 'tienda');
 define('DB_USER',    $ENV['DB_USER']    ?? 'root');
 define('DB_PASS',    $ENV['DB_PASS']    ?? '');
 define('DB_CHARSET', $ENV['DB_CHARSET'] ?? 'utf8mb4');

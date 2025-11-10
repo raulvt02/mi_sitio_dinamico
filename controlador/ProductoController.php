@@ -69,15 +69,17 @@ final class ProductoController
         $id     = (int)($_POST['id'] ?? 0);
         $nombre = trim($_POST['nombre'] ?? '');
         $precio = $_POST['precio'] ?? '';
+        $stock = $_POST['stock'] ?? '';
+        $descripcion = $_POST['descripcion'] ?? '';
 
-        if ($id<=0 || $nombre==='' || !is_numeric($precio) || (float)$precio<0) {
+        if ($id<=0 || $nombre==='' || !is_numeric($precio) || (float)$precio<0 || $descripcion==='' || !is_numeric($stock) || (int)$stock<0) {
             http_response_code(422);
             echo self::error('Datos inválidos', 'index.php?p=contenido'); return;
         }
 
         $pdo = Database::getConnection();
         $dao = new ProductoDAO($pdo);
-        $p   = new Producto($nombre, (float)$precio);
+        $p   = new Producto($nombre, (float)$precio, (int)$stock, $descripcion);
         $p->setId($id);
         $dao->guardar($p); // UPDATE
 
